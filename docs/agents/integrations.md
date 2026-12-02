@@ -1,6 +1,6 @@
 # Agent integrations and permissions
 
-Use this guide when a project needs an agent to access GitHub, an issue tracker, a database, or another service. Record the integration once in the project's documentation and give each client the configuration it supports. Use an existing approved connection if it satisfies the task. Add MCP when the project needs tools the client does not already provide.
+Use this guide when a project needs an agent to access GitHub, an issue tracker, a database, or another service. Record the integration once in the project's documentation and give each client the configuration it supports. Use an existing approved connection if it satisfies the task. Add MCP when the project needs tools the client does not already provide. When the project *builds and exposes* its own MCP server for agents, also follow the [MCP server workflow](../workflows/mcp-server.md).
 
 ## Record each integration
 

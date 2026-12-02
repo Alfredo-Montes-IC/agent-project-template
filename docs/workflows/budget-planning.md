@@ -12,7 +12,8 @@ Inventory the services the project actually uses:
 - API model usage by input, output, cache or other billed unit; built-in tools, search, images/audio, embeddings, storage and third-party API calls as applicable.
 - CI runner time, operating systems, artifacts, caches and external build services.
 - Hosting or serverless compute, databases, storage, network egress, traffic, backups, monitoring, domains and certificates where charged.
-- Site builders and managed hosting such as ChatGPT Sites, plus any connected API, storage, database or payment services. Verify both building/editing usage and running/hosting terms for the actual workspace.
+- Site builders and managed hosting such as ChatGPT Sites, plus any connected API, storage, database, custom domain, or MCP plugin services. Verify both building/editing usage (e.g., Codex usage) and running/hosting terms for the actual workspace, including **shared monthly credit pools** across all active Sites on the account, fixed monthly per-Site storage charges, and when preview waivers expire.
+- Custom MCP servers or agent tools exposed by the project, accounting for validation/auth overhead, tool-call frequency, and keeping temporary pilot environments retired after testing so they do not consume shared hosting credits.
 
 Do not add a service merely because it appears in this list. Mark unused categories not applicable with a reason.
 
