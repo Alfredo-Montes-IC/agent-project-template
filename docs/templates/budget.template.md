@@ -28,7 +28,7 @@ Use one row per independently billed component; separate token classes or tool c
 | CI runners, artifacts and caches | Pending | Pending | Pending | Pending | OS, duration, retention |
 | Hosting/compute/database | Pending | Pending | Pending | Pending | Region, idle and peak usage |
 | Storage, egress, backups and monitoring | Pending | Pending | Pending | Pending | Traffic and retention |
-| ChatGPT Sites or other managed site service | Pending | Pending | Pending | Pending | Build/edit versus hosting terms |
+| ChatGPT Sites or other managed site service | Pending | Pending | Pending (record shared account-wide monthly credit pool, effective billing date, and other active Sites sharing the pool) | Pending | Build/edit versus shared hosting credit pool, fixed storage credits/site, and pilot cleanup |
 | Domains and other fixed charges | Pending | Pending | Pending | Pending | Renewal and setup costs |
 
 ## Usage scenarios
