@@ -42,7 +42,7 @@ Status: draft template. Copy and adapt this file **only** for projects that use 
 - **Stored data in Sites:** `[built-in database (verify current quota) / uploaded files / external service / none]`
 - **Code rollback procedure:** Revert to a previously saved Sites version (restores **code only**, not database records or uploaded files).
 - **Migration plan:** Use [the migration template](migration.template.md) for schema or persistent-state changes; prefer backward-compatible changes because publishing can alter database state before frontend deployment completes.
-- **Backup / export and restore status:** `[app-level export path with owner/admin authorization and external storage outside Git, plus last tested restore date, or "unavailable / untested — escalate before destructive migrations"]`
+- **Backup / export and restore status:** `[app-level export path with owner/admin authorization, external encrypted storage outside Git (including encrypting plaintext snapshot/export downloads when cloud storage is absent), local isolated-DB restore verification command/date, and last live export/restore date, or "unavailable / untested — escalate before destructive migrations"]`
 
 ## 7. Shared hosting credit pool, MCP plugin, and lifecycle cleanup
 
@@ -50,7 +50,7 @@ Status: draft template. Copy and adapt this file **only** for projects that use 
 - **Other active Sites sharing this account pool:** `[list non-secret Site labels and whether each uses storage or a custom domain]`
 - **This Site's credit footprint:** `[no storage (verify zero-fixed-credit tier) / built-in DB or files (verify fixed monthly storage credits + metered usage) / custom domain (verify fixed monthly domain credits)]`
 - **MCP plugin status (if used):** `[not applicable / disabled by default / synthetic pilot tested / enabled]` (see [MCP server workflow](../workflows/mcp-server.md))
-- **Temporary/pilot Site cleanup:** `[confirm any temporary DB-backed pilot Site is deleted/retired after testing so it does not consume monthly shared credits]`
+- **Temporary/pilot Site cleanup or direct single-Site rollout waiver:** `[confirm any temporary DB-backed pilot Site is deleted/retired after testing, OR link the project ADR adopting the direct single-Site rollout waiver under MCP server workflow §6]`
 
 ## 8. Open questions and limitations
 
