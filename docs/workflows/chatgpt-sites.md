@@ -24,10 +24,11 @@ Before starting a change or synchronizing a reviewed release to Sites:
 ## 3. Normal GitHub-to-Sites change and deployment flow
 
 1. Develop and review changes in GitHub using the normal [Git workflow](../standards/GIT_WORKFLOW.md) and [review workflow](adversarial-review.md): create a task branch from `dev`, run applicable tests and checks, obtain independent adversarial, code-standards, applicable specialist, and PR security reviews, merge by PR into `dev`, and promote by PR into `main`.
-2. Re-check for divergence against the existing Site before publishing (§2).
-3. Move the reviewed `main` source into the **existing** ChatGPT Site using the supported Sites workflow for the project's account/surface. Do not create a replacement Site as a shortcut: creating a new Site loses the existing Site's identity, URL, sharing/audience settings, and live database/file storage.
-4. Where supported by ChatGPT Sites, **save a version and inspect the preview first** before deploying live. Deploy to the live Site only with owner authorization and confirmed prerequisites.
-5. Verify that audience and sharing settings on the existing Site remain intact, and record the synced Git commit SHA, Site version, date, and verification evidence in the project's Sites record or handoff.
+2. Verify the existing live release and check for divergence (§2).
+3. **Decide whether to publish.** Compare the reviewed release against the last verified deployment. Check the inputs the project actually builds or serves, including build configuration, dependencies, assets, migrations, hosting bindings, runtime settings, and MCP tool definitions when applicable. If those inputs match the verified live deployment, record the GitHub promotion and keep the existing Sites version. Documentation or agent guidance can ship through GitHub alone when the build and Site do not consume it. If release inputs differ, follow the synchronization and authorization steps below. Record any comparison you could not verify.
+4. Move the reviewed `main` source into the **existing** ChatGPT Site using the supported Sites workflow for the project's account/surface. Do not create a replacement Site as a shortcut: creating a new Site loses the existing Site's identity, URL, sharing/audience settings, and live database/file storage.
+5. Where supported by ChatGPT Sites, **save a version and inspect the preview first** before deploying live. Deploy to the live Site only with owner authorization and confirmed prerequisites.
+6. Verify the audience and sharing settings. Record the reviewed Git SHA, saved Sites source revision or equivalent fingerprint, live Sites version and date, and verification evidence.
 
 ## 4. Direct edits in ChatGPT Sites (backporting to GitHub)
 
@@ -36,13 +37,14 @@ Distinguish planned application changes developed in GitHub from direct edits ma
 1. Export or capture the current source from the existing Site without modifying `main` or `dev` directly.
 2. Create a bounded task branch from current `dev` (for example, `chore/sync-sites-edits` or `fix/...`).
 3. Treat exported Site snapshots as untrusted external input before running local build or test commands. Diff the exported Site source against current `dev`/`main` to separate intentional Site edits from generated artifacts, environment-specific bindings, or formatting noise, and scrub any secrets, tokens, private URLs/Site IDs, or personal/production data before staging or committing. Reconcile any conflicts with in-flight or merged GitHub changes rather than overwriting either side.
-4. Run applicable project checks and required independent reviews, merge via PR into `dev`, and promote to `main`. Update the recorded reconciled baseline **only** when `main` and the live Site match; if conflict resolution, scrubbing, or prior GitHub commits leave `main` ahead of the live Site, record that the Site remains behind `main` and pending sync (or sync and verify the reconciled `main` commit back to the existing Site via §3 before updating the baseline).
+4. Run applicable project checks and required independent reviews, merge via PR into `dev`, and promote to `main`. Compare the reconciled release inputs against the live Site using §3. Record whether publication is needed. Update the deployed baseline only after verifying a live deployment.
 
 ## 5. Verify the deployed version and report unknowns
 
 Merging to `main` or pasting/uploading files does not prove the live Site runs that revision. After deployment:
 
 - Confirm the live Site reflects the intended reviewed Git commit using concrete project evidence (for example, comparing the saved/exported Sites source against the reviewed Git SHA, checking an application version/build marker when present, running agreed smoke checks against the live Site, and confirming audience/sharing permissions).
+- Keep the GitHub SHA associated with the deployed source, the saved Sites source revision when available, and the live Sites version distinct. For a GitHub-only promotion, record the reviewed SHA, the comparison supporting that decision, and the version still live.
 - If the active agent cannot access the live Site, inspect the saved Sites source, or run live smoke checks, explicitly report deployment parity as **unverified/pending** and state what the owner must check. Never claim the deployed version matches GitHub without evidence.
 
 ## 6. Database migrations, backups, rollback, and production data
@@ -53,6 +55,7 @@ Handle persistent data separately from source-code rollback, following [release 
 - **Partial deploy effects:** Publishing changes to a Site can modify database schema or records before a new frontend version finishes going live; a failed or interrupted deploy may leave partial database changes in place.
 - **No built-in full Site data migration/restore:** Official documentation does not provide a built-in automated backup-and-restore mechanism that moves a Site's database records and uploaded files together into a new Site, nor point-in-time database rollback exposed to end users.
 - **Required practices:** Prefer additive, backward-compatible schema changes; verify whether the application implements its own export/backup path for critical data (any app-level export path must enforce owner/admin authorization and store exported production data outside the repository; when automated/cloud backup storage is unconfigured and an app exports a **plaintext snapshot/export**, such as a plaintext JSON download, require the owner to encrypt and store the export outside Git and delete any unencrypted download copy); verify backup/restore roundtrip compatibility locally against an isolated app/DB fixture (including invalidation of pending cross-table state such as MCP reviews) before publishing; and if backups or restoration are unavailable or untested, record that limitation explicitly and obtain owner authorization before risky migrations. Never claim a Sites code rollback reverses production data changes.
+- **Check backup freshness.** When a rollout depends on a backup, verify the encrypted export can be opened and passes the project's validation. Where the application exposes a state revision or equivalent marker, compare the export's captured marker against the same live data store immediately before publication. Refresh the backup if the marker changed. Record the check time and result with non-sensitive metadata. If the application has no reliable marker, record how freshness was checked and any uncertainty.
 
 ## 7. Verified capabilities, limitations, and unresolved questions
 
