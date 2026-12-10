@@ -53,8 +53,17 @@ Status: draft template. Copy and adapt this file **only** for projects that use 
 - **Other active Sites sharing this account pool:** `[list non-secret Site labels and whether each uses storage or a custom domain]`
 - **This Site's credit footprint:** `[no storage (verify zero-fixed-credit tier) / built-in DB or files (verify fixed monthly storage credits + metered usage) / custom domain (verify fixed monthly domain credits)]`
 - **MCP plugin status (if used):** `[not applicable / disabled by default / synthetic pilot tested / enabled]` (see [MCP server workflow](../workflows/mcp-server.md))
-- **MCP release evidence, when applicable**. Record the tested Git SHA or build for server checks, the live Sites version for hosted smoke checks, and the Sites version and client for fresh-chat discovery and signed-in Discard and authorized Save/readback. Record expected and observed read/write tool counts. Mark each unavailable or inapplicable check separately.
 - **Temporary/pilot Site cleanup or direct single-Site rollout waiver:** `[confirm any temporary DB-backed pilot Site is deleted/retired after testing, OR link the project ADR adopting the direct single-Site rollout waiver under MCP server workflow §6]`
+
+When MCP applies, record the evidence for the current release below. Use non-sensitive references. Mark untested, blocked, or inapplicable checks individually.
+
+| Check | Build, version, or client | Expected result | Observed evidence and status |
+| --- | --- | --- | --- |
+| Packaged server contract | Git SHA or build fingerprint | Expected tools and changed input schema | [pending] |
+| Hosted smoke | Live Sites version | Intended audience, signed-in read and applicable signed-out checks | [pending] |
+| Fresh-client discovery | Live Sites version and fresh connected client | Expected counts and exact changed input fields or variants | [pending] |
+| Prepare and discard | Live Sites version and client | Safe example using the changed input where applicable, with no authoritative write | [pending] |
+| Authorized Save and readback | Live Sites version and client | Approved effect and receipt verified with safe test data | [pending] |
 
 ## 8. Open questions and limitations
 
