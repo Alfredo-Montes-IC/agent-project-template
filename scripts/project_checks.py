@@ -24,6 +24,11 @@ SECRET_PATTERNS = {
 
 def private_path(path):
     name = Path(path).name
+    clasp_name = name.casefold()
+    if clasp_name in {'.clasprc.json', '.clasp.json', '.apps-script-targets.local.json'} or (
+        clasp_name.startswith('.clasp.') and clasp_name.endswith('.local.json')
+    ):
+        return True
     return (name == '.env' or name.startswith('.env.')) and name != '.env.example' or name in {'id_rsa', 'id_ed25519'} or name.endswith(('.pem', '.key'))
 
 def collect(root=ROOT, staged=False):
