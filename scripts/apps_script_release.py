@@ -11,6 +11,17 @@ TARGETS = ('test', 'production')
 FIELDS = ('scriptId', 'spreadsheetId')
 CONFIG = '.apps-script-targets.local.json'
 CLASP_VERSION = '3.5.0'
+ANSI_CSI_RE = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]')
+SECRET_KEYS = r'(?:access_token|refresh_token|id_token|client_secret)'
+TOKEN_PATTERNS = (
+    (re.compile(r'\b(Bearer|Basic)\s+\S+', re.IGNORECASE), r'\1 [REDACTED]'),
+    (re.compile(r'\b(?:ya29\.[A-Za-z0-9._~%-]+|1(?://|%2[fF]%2[fF])[A-Za-z0-9._~%-]+|GOCSPX-[A-Za-z0-9_-]+)'),
+     '[REDACTED]'),
+    (re.compile(r'\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*\b'), '[REDACTED]'),
+    (re.compile(rf'(\b{SECRET_KEYS}(?:\\?["\'])?\s*:\s*\\?)(["\'])[^"\'\\]*(?:\\?\2)', re.IGNORECASE),
+     r'\1\2[REDACTED]\2'),
+    (re.compile(rf'(\b{SECRET_KEYS}=)[^\s&"\'\\]+', re.IGNORECASE), r'\1[REDACTED]'),
+)
 
 
 def load_targets(path):
@@ -52,7 +63,8 @@ def git(root, *args):
 
 def copy_committed_sources(root, revision, output):
     entries = git(root, 'ls-tree', '-z', f'{revision}:apps-script').decode('utf-8')
-    names = {'releasetarget'}
+    # Script files (.gs/.js) share one Apps Script namespace, separate from .html files.
+    seen = {('script', 'releasetarget')}
     for entry in entries.split('\0'):
         if not entry:
             continue
@@ -65,9 +77,10 @@ def copy_committed_sources(root, revision, output):
         stem = Path(name).stem.casefold()
         if re.fullmatch(r'con|prn|aux|nul|com[0-9]|lpt[0-9]', stem):
             raise ValueError('A source filename is reserved on Windows.')
-        if stem in names:
+        namespace = 'manifest' if name == 'appsscript.json' else ('html' if name.endswith('.html') else 'script')
+        if (namespace, stem) in seen:
             raise ValueError('Conflicting or reserved filename in apps-script/.')
-        names.add(stem)
+        seen.add((namespace, stem))
         (output / name).write_bytes(git(root, 'cat-file', 'blob', blob))
     if not all((output / name).is_file() for name in ('appsscript.json', 'SheetTarget.gs')):
         raise ValueError('The committed source needs appsscript.json and SheetTarget.gs.')
@@ -88,6 +101,18 @@ def prepare_bundle(root, revision, output, name, target):
     return config
 
 
+def sanitize_clasp_error(stderr, stdout):
+    """Extract a bounded, token-redacted diagnostic from failed clasp output."""
+    parts = [chunk.decode('utf-8', errors='replace') if isinstance(chunk, bytes) else chunk
+             for chunk in (stderr, stdout) if chunk]
+    text = ANSI_CSI_RE.sub(' ', ' '.join(parts))
+    text = re.sub(r'[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]+', ' ', text).strip()
+    for pattern, replacement in TOKEN_PATTERNS:
+        text = pattern.sub(replacement, text)
+    text = re.sub(r'\s+', ' ', text).strip()
+    return text[:237] + '...' if len(text) > 240 else text
+
+
 def push_bundle(root, config, name):
     package = root / 'node_modules' / '@google' / 'clasp'
     entry = package / 'build' / 'src' / 'index.js'
@@ -106,7 +131,11 @@ def push_bundle(root, config, name):
     result = subprocess.run(command, cwd=config.parent, env=environment,
                             stdin=subprocess.DEVNULL, capture_output=True)
     if result.returncode:
-        raise ValueError('clasp push failed. Verify the named profile, Apps Script API, and project access.')
+        message = 'clasp push failed. Verify the named profile, Apps Script API, and project access.'
+        detail = sanitize_clasp_error(result.stderr, result.stdout)
+        if detail:
+            message = f'{message} Details: {detail}'
+        raise ValueError(message)
 
 
 def main(argv=None):
