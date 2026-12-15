@@ -5,6 +5,10 @@
 !**/.env.example
 *.pem
 *.key
+.clasprc.json
+.clasp.json
+.clasp.*.local.json
+.apps-script-targets.local.json
 
 # Common generated dependencies and build output; adapt to your stack.
 node_modules/
